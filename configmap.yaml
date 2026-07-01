@@ -1,0 +1,1039 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sample-app-html
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Group 1 - Kubernetes Web App</title>
+      <!-- Load Inter & Fira Code Fonts -->
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+      <style>
+        :root {
+          --bg-color: #080c14;
+          --panel-bg: rgba(15, 23, 42, 0.65);
+          --border-color: rgba(255, 255, 255, 0.06);
+          --border-hover: rgba(0, 240, 255, 0.2);
+          --primary: #00f0ff;
+          --primary-glow: rgba(0, 240, 255, 0.15);
+          --secondary: #a855f7;
+          --success: #10b981;
+          --success-glow: rgba(16, 185, 129, 0.15);
+          --warning: #f59e0b;
+          --warning-glow: rgba(245, 158, 11, 0.15);
+          --danger: #ef4444;
+          --danger-glow: rgba(239, 68, 68, 0.15);
+          --text-main: #f3f4f6;
+          --text-muted: #9ca3af;
+          --text-dark: #6b7280;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        body {
+          background-color: var(--bg-color);
+          color: var(--text-main);
+          font-family: 'Inter', sans-serif;
+          min-height: 100vh;
+          overflow-x: hidden;
+          padding: 2rem;
+          background-image: 
+            radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
+            radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 40%);
+        }
+
+        /* Glassmorphism card utility */
+        .glass-card {
+          background: var(--panel-bg);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 1px solid var(--border-color);
+          border-radius: 12px;
+          padding: 1.5rem;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+          border-color: var(--border-hover);
+          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 2rem;
+          border-bottom: 1px solid var(--border-color);
+          padding-bottom: 1.5rem;
+        }
+
+        .header-title h1 {
+          font-size: 1.8rem;
+          font-weight: 700;
+          letter-spacing: -0.025em;
+          background: linear-gradient(135deg, #ffffff 30%, var(--primary) 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+          color: var(--text-muted);
+          font-size: 0.9rem;
+          margin-top: 0.25rem;
+        }
+
+        .cluster-status {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          font-size: 0.85rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          padding: 0.5rem 1rem;
+          border-radius: 50px;
+          background: rgba(16, 185, 129, 0.1);
+          border: 1px solid rgba(16, 185, 129, 0.2);
+          color: var(--success);
+          box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+        }
+
+        .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background-color: var(--success);
+          box-shadow: 0 0 8px var(--success);
+          animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+          0% { transform: scale(0.9); opacity: 0.6; }
+          50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 12px var(--success); }
+          100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        .dashboard-grid {
+          display: grid;
+          grid-template-columns: 1.5fr 1fr;
+          gap: 1.5rem;
+          margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+          .dashboard-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        /* Pods Simulator Section */
+        .section-title {
+          font-size: 1.1rem;
+          font-weight: 600;
+          margin-bottom: 1.25rem;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .section-title::after {
+          content: '';
+          flex-grow: 1;
+          height: 1px;
+          background: var(--border-color);
+        }
+
+        .pods-container {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .pod-card {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 1.25rem;
+          background: rgba(30, 41, 59, 0.3);
+          border: 1px solid var(--border-color);
+          border-radius: 10px;
+          transition: all 0.3s ease;
+        }
+
+        .pod-card.healthy {
+          border-left: 4px solid var(--success);
+        }
+
+        .pod-card.warning {
+          border-left: 4px solid var(--warning);
+          background: rgba(245, 158, 11, 0.03);
+        }
+
+        .pod-card.danger {
+          border-left: 4px solid var(--danger);
+          background: rgba(239, 68, 68, 0.03);
+        }
+
+        .pod-info {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .pod-icon {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 40px;
+          height: 40px;
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid var(--border-color);
+        }
+
+        .pod-icon svg {
+          width: 20px;
+          height: 20px;
+          fill: var(--text-muted);
+        }
+
+        .pod-card.healthy .pod-icon svg {
+          fill: var(--success);
+          filter: drop-shadow(0 0 4px var(--success-glow));
+        }
+
+        .pod-card.warning .pod-icon svg {
+          fill: var(--warning);
+          filter: drop-shadow(0 0 4px var(--warning-glow));
+        }
+
+        .pod-card.danger .pod-icon svg {
+          fill: var(--danger);
+          filter: drop-shadow(0 0 4px var(--danger-glow));
+        }
+
+        .pod-details h3 {
+          font-size: 0.95rem;
+          font-weight: 600;
+        }
+
+        .pod-status-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          font-size: 0.75rem;
+          font-weight: 500;
+          margin-top: 0.2rem;
+          padding: 0.15rem 0.5rem;
+          border-radius: 4px;
+        }
+
+        .pod-card.healthy .pod-status-badge {
+          background: rgba(16, 185, 129, 0.1);
+          color: var(--success);
+        }
+
+        .pod-card.warning .pod-status-badge {
+          background: rgba(245, 158, 11, 0.1);
+          color: var(--warning);
+        }
+
+        .pod-card.danger .pod-status-badge {
+          background: rgba(239, 68, 68, 0.1);
+          color: var(--danger);
+        }
+
+        .pod-metrics-grid {
+          display: flex;
+          gap: 1.5rem;
+          font-size: 0.8rem;
+          color: var(--text-muted);
+        }
+
+        .metric-item {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .metric-val {
+          font-family: 'Fira Code', monospace;
+          color: var(--text-main);
+          font-weight: 500;
+          margin-top: 0.1rem;
+        }
+
+        .pod-actions {
+          display: flex;
+          align-items: center;
+        }
+
+        .btn-terminate {
+          background: rgba(239, 68, 68, 0.08);
+          border: 1px solid rgba(239, 68, 68, 0.2);
+          color: var(--danger);
+          padding: 0.45rem 0.9rem;
+          border-radius: 6px;
+          font-size: 0.8rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+
+        .btn-terminate:hover {
+          background: var(--danger);
+          color: #ffffff;
+          box-shadow: 0 0 12px var(--danger-glow);
+          transform: translateY(-1px);
+        }
+
+        .btn-terminate:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+          transform: none;
+          box-shadow: none;
+        }
+
+        /* Stats & Group Info */
+        .stats-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1rem;
+          margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+          padding: 1.25rem;
+          background: rgba(255, 255, 255, 0.02);
+          border-radius: 10px;
+          border: 1px solid var(--border-color);
+          display: flex;
+          flex-direction: column;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .stat-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 2px;
+        }
+
+        .stat-card.cpu::before { background: var(--primary); }
+        .stat-card.mem::before { background: var(--secondary); }
+
+        .stat-label {
+          font-size: 0.8rem;
+          font-weight: 500;
+          color: var(--text-muted);
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+        }
+
+        .stat-value {
+          font-size: 1.5rem;
+          font-weight: 700;
+          font-family: 'Fira Code', monospace;
+          margin-top: 0.5rem;
+          display: flex;
+          align-items: baseline;
+          gap: 0.25rem;
+        }
+
+        .stat-unit {
+          font-size: 0.85rem;
+          color: var(--text-muted);
+          font-weight: 400;
+        }
+
+        .stat-mini-graph {
+          margin-top: 0.75rem;
+          height: 35px;
+          width: 100%;
+        }
+
+        /* Group Project Card */
+        .project-details {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .project-meta-item {
+          display: flex;
+          justify-content: space-between;
+          font-size: 0.85rem;
+          padding-bottom: 0.5rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .project-meta-item:last-child {
+          border: none;
+          padding: 0;
+        }
+
+        .meta-label {
+          color: var(--text-muted);
+          font-weight: 500;
+        }
+
+        .meta-value {
+          font-weight: 600;
+        }
+
+        .editable-list {
+          list-style: none;
+          text-align: right;
+        }
+
+        .editable-list li {
+          margin-bottom: 0.15rem;
+        }
+
+        .edit-btn {
+          background: none;
+          border: none;
+          color: var(--primary);
+          font-size: 0.75rem;
+          font-weight: 600;
+          cursor: pointer;
+          text-decoration: underline;
+          padding: 0;
+          margin-top: 0.25rem;
+        }
+
+        .edit-input-container {
+          display: flex;
+          flex-direction: column;
+          gap: 0.35rem;
+          align-items: flex-end;
+        }
+
+        .edit-input {
+          background: rgba(8, 12, 20, 0.8);
+          border: 1px solid var(--border-color);
+          border-radius: 4px;
+          color: var(--text-main);
+          padding: 0.25rem 0.5rem;
+          font-size: 0.8rem;
+          font-family: inherit;
+          width: 150px;
+          text-align: right;
+        }
+
+        .edit-input:focus {
+          border-color: var(--primary);
+          outline: none;
+        }
+
+        /* Console/Logs Section */
+        .console-card {
+          margin-top: 1.5rem;
+          padding: 0 !important;
+          overflow: hidden;
+        }
+
+        .console-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: rgba(30, 41, 59, 0.5);
+          border-bottom: 1px solid var(--border-color);
+          padding: 0.75rem 1.25rem;
+        }
+
+        .console-title {
+          font-family: 'Fira Code', monospace;
+          font-size: 0.8rem;
+          font-weight: 500;
+          color: var(--text-muted);
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .console-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: var(--danger);
+        }
+
+        .console-actions {
+          display: flex;
+          gap: 0.5rem;
+        }
+
+        .console-btn {
+          background: none;
+          border: none;
+          color: var(--text-dark);
+          cursor: pointer;
+          padding: 2px;
+          border-radius: 4px;
+          display: flex;
+          align-items: center;
+        }
+
+        .console-btn:hover {
+          color: var(--text-muted);
+          background: rgba(255, 255, 255, 0.05);
+        }
+
+        .console-btn svg {
+          width: 14px;
+          height: 14px;
+          fill: currentColor;
+        }
+
+        .console-body {
+          background: #05070c;
+          padding: 1.25rem;
+          height: 180px;
+          overflow-y: auto;
+          font-family: 'Fira Code', monospace;
+          font-size: 0.75rem;
+          line-height: 1.5;
+          color: #a7f3d0;
+          scroll-behavior: smooth;
+        }
+
+        .log-line {
+          margin-bottom: 0.35rem;
+          white-space: pre-wrap;
+          word-break: break-all;
+        }
+
+        .log-timestamp {
+          color: #6b7280;
+          margin-right: 0.5rem;
+          user-select: none;
+        }
+
+        .log-type-normal {
+          color: #38bdf8;
+        }
+
+        .log-type-warning {
+          color: #fbbf24;
+        }
+
+        .log-type-success {
+          color: #34d399;
+        }
+
+        .log-type-danger {
+          color: #f87171;
+        }
+
+        /* Sparkline canvas styling */
+        canvas {
+          display: block;
+          width: 100%;
+          height: 100%;
+        }
+
+        /* Pulse for pods */
+        .pod-card.healthy .status-pulse {
+          background: var(--success);
+          box-shadow: 0 0 6px var(--success);
+        }
+        .pod-card.warning .status-pulse {
+          background: var(--warning);
+          box-shadow: 0 0 6px var(--warning);
+          animation: pulse-warn 1.5s infinite;
+        }
+        .pod-card.danger .status-pulse {
+          background: var(--danger);
+          box-shadow: 0 0 6px var(--danger);
+          animation: pulse-danger 1s infinite;
+        }
+
+        @keyframes pulse-warn {
+          0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+          70% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        @keyframes pulse-danger {
+          0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+          70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+      </style>
+    </head>
+    <body>
+      <div style="max-width: 1200px; margin: 0 auto;">
+        <header>
+          <div class="header-title">
+            <h1>Group 1 Kubernetes Deployment</h1>
+            <p>Application Home & Health Status Dashboard</p>
+          </div>
+          <div class="cluster-status">
+            <span class="status-dot"></span>
+            <span>Cluster Online</span>
+          </div>
+        </header>
+
+        <div class="dashboard-grid">
+          <!-- Left Column: Pod Self Healing Simulator -->
+          <div class="glass-card">
+            <h2 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--primary)" style="vertical-align: middle;">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+              </svg>
+              Pod Self-Healing Simulator (Kubernetes ReplicaSet)
+            </h2>
+            <div class="pods-container" id="podsContainer">
+              <!-- Pod 1 -->
+              <div class="pod-card healthy" id="pod-1">
+                <div class="pod-info">
+                  <div class="pod-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M19 13H5v-2h14v2zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                    </svg>
+                  </div>
+                  <div class="pod-details">
+                    <h3 class="pod-name">sample-app-pod-1</h3>
+                    <div class="pod-status-badge">
+                      <span style="width:6px; height:6px; border-radius:50%; display:inline-block;" class="status-pulse"></span>
+                      <span class="status-text">Running</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pod-metrics-grid">
+                  <div class="metric-item">
+                    <span>CPU</span>
+                    <span class="metric-val val-cpu">1.2%</span>
+                  </div>
+                  <div class="metric-item">
+                    <span>Mem</span>
+                    <span class="metric-val val-mem">18 MB</span>
+                  </div>
+                  <div class="metric-item">
+                    <span>Restarts</span>
+                    <span class="metric-val val-restarts">0</span>
+                  </div>
+                </div>
+                <div class="pod-actions">
+                  <button class="btn-terminate" onclick="terminatePod('pod-1')">Terminate Pod</button>
+                </div>
+              </div>
+
+              <!-- Pod 2 -->
+              <div class="pod-card healthy" id="pod-2">
+                <div class="pod-info">
+                  <div class="pod-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M19 13H5v-2h14v2zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                    </svg>
+                  </div>
+                  <div class="pod-details">
+                    <h3 class="pod-name">sample-app-pod-2</h3>
+                    <div class="pod-status-badge">
+                      <span style="width:6px; height:6px; border-radius:50%; display:inline-block;" class="status-pulse"></span>
+                      <span class="status-text">Running</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pod-metrics-grid">
+                  <div class="metric-item">
+                    <span>CPU</span>
+                    <span class="metric-val val-cpu">0.8%</span>
+                  </div>
+                  <div class="metric-item">
+                    <span>Mem</span>
+                    <span class="metric-val val-mem">16 MB</span>
+                  </div>
+                  <div class="metric-item">
+                    <span>Restarts</span>
+                    <span class="metric-val val-restarts">0</span>
+                  </div>
+                </div>
+                <div class="pod-actions">
+                  <button class="btn-terminate" onclick="terminatePod('pod-2')">Terminate Pod</button>
+                </div>
+              </div>
+
+              <!-- Pod 3 -->
+              <div class="pod-card healthy" id="pod-3">
+                <div class="pod-info">
+                  <div class="pod-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M19 13H5v-2h14v2zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                    </svg>
+                  </div>
+                  <div class="pod-details">
+                    <h3 class="pod-name">sample-app-pod-3</h3>
+                    <div class="pod-status-badge">
+                      <span style="width:6px; height:6px; border-radius:50%; display:inline-block;" class="status-pulse"></span>
+                      <span class="status-text">Running</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pod-metrics-grid">
+                  <div class="metric-item">
+                    <span>CPU</span>
+                    <span class="metric-val val-cpu">1.5%</span>
+                  </div>
+                  <div class="metric-item">
+                    <span>Mem</span>
+                    <span class="metric-val val-mem">20 MB</span>
+                  </div>
+                  <div class="metric-item">
+                    <span>Restarts</span>
+                    <span class="metric-val val-restarts">0</span>
+                  </div>
+                </div>
+                <div class="pod-actions">
+                  <button class="btn-terminate" onclick="terminatePod('pod-3')">Terminate Pod</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Stats & Metadata -->
+          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- Stats -->
+            <div class="glass-card">
+              <h2 class="section-title">Cluster Telemetry</h2>
+              <div class="stats-grid">
+                <div class="stat-card cpu">
+                  <span class="stat-label">Total Cluster CPU</span>
+                  <div class="stat-value">
+                    <span id="clusterCpu">14.6</span>
+                    <span class="stat-unit">%</span>
+                  </div>
+                  <div class="stat-mini-graph">
+                    <canvas id="cpuChart"></canvas>
+                  </div>
+                </div>
+                <div class="stat-card mem">
+                  <span class="stat-label">Total Cluster Mem</span>
+                  <div class="stat-value">
+                    <span id="clusterMem">54</span>
+                    <span class="stat-unit">MB</span>
+                  </div>
+                  <div class="stat-mini-graph">
+                    <canvas id="memChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group details -->
+            <div class="glass-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                <h2 class="section-title" style="margin:0;">Project Metadata</h2>
+                <button class="edit-btn" id="editBtn" onclick="toggleEdit()">Edit Details</button>
+              </div>
+              <div class="project-details">
+                <div class="project-meta-item">
+                  <span class="meta-label">Workspace:</span>
+                  <span class="meta-value">group1-kubernetes-project</span>
+                </div>
+                <div class="project-meta-item">
+                  <span class="meta-label">Deploy Mode:</span>
+                  <span class="meta-value" style="color:var(--primary);">ConfigMap Injection</span>
+                </div>
+                <div class="project-meta-item">
+                  <span class="meta-label">Target Port:</span>
+                  <span class="meta-value">30007 (NodePort)</span>
+                </div>
+                <div class="project-meta-item">
+                  <span class="meta-label">Group Members:</span>
+                  <div class="meta-value" id="membersDisplay">
+                    <ul class="editable-list" id="membersList">
+                      <li>Mariam</li>
+                      <li>Matilda</li>
+                      <li>Edmund Blessing</li>
+                      <li>Hillary</li>
+                    </ul>
+                  </div>
+                  <div class="edit-input-container" id="membersEdit" style="display:none;">
+                    <input type="text" class="edit-input" id="m1" value="Mariam">
+                    <input type="text" class="edit-input" id="m2" value="Matilda">
+                    <input type="text" class="edit-input" id="m3" value="Edmund Blessing">
+                    <input type="text" class="edit-input" id="m4" value="Hillary">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terminal Logs -->
+        <div class="glass-card console-card">
+          <div class="console-header">
+            <div class="console-title">
+              <span class="console-dot"></span>
+              <span>kubectl logs -f deployment/sample-app</span>
+            </div>
+            <div class="console-actions">
+              <button class="console-btn" onclick="clearConsole()" title="Clear Console">
+                <svg viewBox="0 0 24 24">
+                  <path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H5V8h14v10z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="console-body" id="consoleBody">
+            <div class="log-line"><span class="log-timestamp">[11:56:00]</span><span class="log-type-normal">INFO:</span> Initializing Kubernetes cluster log watcher...</div>
+            <div class="log-line"><span class="log-timestamp">[11:56:01]</span><span class="log-type-success">SUCCESS:</span> Deployment sample-app replicas scale aligned: 3 ready / 3 total.</div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        // Pod states management
+        const podsData = {
+          'pod-1': { restarts: 0, healthy: true, loop: null },
+          'pod-2': { restarts: 0, healthy: true, loop: null },
+          'pod-3': { restarts: 0, healthy: true, loop: null }
+        };
+
+        // Initialize telemetry charts
+        const cpuHistory = Array(20).fill(12);
+        const memHistory = Array(20).fill(54);
+
+        function drawSparkline(canvasId, data, color) {
+          const canvas = document.getElementById(canvasId);
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          const dpr = window.devicePixelRatio || 1;
+          
+          // Set canvas dimensions
+          const rect = canvas.getBoundingClientRect();
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          ctx.scale(dpr, dpr);
+
+          const width = rect.width;
+          const height = rect.height;
+          
+          ctx.clearRect(0, 0, width, height);
+          
+          // Draw area
+          ctx.beginPath();
+          ctx.moveTo(0, height);
+          
+          const maxVal = Math.max(...data, 10);
+          const minVal = Math.min(...data, 0);
+          const range = maxVal - minVal;
+          
+          data.forEach((val, idx) => {
+            const x = (idx / (data.length - 1)) * width;
+            const y = height - ((val - minVal) / range) * (height - 4) - 2;
+            ctx.lineTo(x, y);
+          });
+          
+          ctx.lineTo(width, height);
+          ctx.closePath();
+          
+          const grad = ctx.createLinearGradient(0, 0, 0, height);
+          grad.addColorStop(0, color.replace('1)', '0.2)'));
+          grad.addColorStop(1, color.replace('1)', '0)'));
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Draw line
+          ctx.beginPath();
+          data.forEach((val, idx) => {
+            const x = (idx / (data.length - 1)) * width;
+            const y = height - ((val - minVal) / range) * (height - 4) - 2;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // Event Logs logger
+        function addLog(type, message) {
+          const consoleBody = document.getElementById('consoleBody');
+          if (!consoleBody) return;
+          
+          const now = new Date();
+          const timeStr = now.toTimeString().split(' ')[0];
+          
+          const logLine = document.createElement('div');
+          logLine.className = 'log-line';
+          
+          let typeClass = 'log-type-normal';
+          if (type === 'Warning') typeClass = 'log-type-warning';
+          if (type === 'Success') typeClass = 'log-type-success';
+          if (type === 'Danger') typeClass = 'log-type-danger';
+          
+          logLine.innerHTML = `<span class="log-timestamp">[${timeStr}]</span><span class="${typeClass}">${type.toUpperCase()}:</span> ${message}`;
+          consoleBody.appendChild(logLine);
+          consoleBody.scrollTop = consoleBody.scrollHeight;
+        }
+
+        function clearConsole() {
+          const consoleBody = document.getElementById('consoleBody');
+          if (consoleBody) consoleBody.innerHTML = '';
+          addLog('Success', 'Console cleared by operator.');
+        }
+
+        // Edit Mode for Metadata
+        let isEditing = false;
+        function toggleEdit() {
+          const editBtn = document.getElementById('editBtn');
+          const membersDisplay = document.getElementById('membersDisplay');
+          const membersEdit = document.getElementById('membersEdit');
+          
+          if (!isEditing) {
+            isEditing = true;
+            editBtn.textContent = 'Save Details';
+            membersDisplay.style.display = 'none';
+            membersEdit.style.display = 'flex';
+          } else {
+            isEditing = false;
+            editBtn.textContent = 'Edit Details';
+            
+            // Save values
+            const m1 = document.getElementById('m1').value.trim() || 'Mariam';
+            const m2 = document.getElementById('m2').value.trim() || 'Matilda';
+            const m3 = document.getElementById('m3').value.trim() || 'Edmund Blessing';
+            const m4 = document.getElementById('m4').value.trim() || 'Hillary';
+            
+            const members = [m1, m2, m3, m4];
+            localStorage.setItem('k8s_group_members', JSON.stringify(members));
+            
+            updateMembersUI(members);
+            membersDisplay.style.display = 'block';
+            membersEdit.style.display = 'none';
+            addLog('Success', 'Project metadata updated successfully.');
+          }
+        }
+
+        function updateMembersUI(members) {
+          const membersList = document.getElementById('membersList');
+          membersList.innerHTML = '';
+          members.forEach(member => {
+            const li = document.createElement('li');
+            li.textContent = member;
+            membersList.appendChild(li);
+          });
+          
+          // Update input values just in case
+          document.getElementById('m1').value = members[0];
+          document.getElementById('m2').value = members[1];
+          document.getElementById('m3').value = members[2];
+          document.getElementById('m4').value = members[3];
+        }
+
+        // Recover saved members on load
+        const savedMembers = localStorage.getItem('k8s_group_members');
+        if (savedMembers) {
+          try {
+            updateMembersUI(JSON.parse(savedMembers));
+          } catch(e) {}
+        }
+
+        // Terminate Pod Simulator (Kubernetes self-healing replication controller simulation)
+        function terminatePod(podId) {
+          const podEl = document.getElementById(podId);
+          if (!podEl || !podsData[podId].healthy) return;
+
+          podsData[podId].healthy = false;
+          const termBtn = podEl.querySelector('.btn-terminate');
+          termBtn.disabled = true;
+
+          // Transition to Terminating (Red)
+          podEl.className = 'pod-card danger';
+          podEl.querySelector('.status-text').textContent = 'Terminating';
+          podEl.querySelector('.val-cpu').textContent = '0.0%';
+          podEl.querySelector('.val-mem').textContent = '0 MB';
+          
+          addLog('Danger', `Delete request received for Pod ${podId}. Terminating...`);
+
+          setTimeout(() => {
+            // Transition to Container Creating (Yellow)
+            podEl.className = 'pod-card warning';
+            podEl.querySelector('.status-text').textContent = 'ContainerCreating';
+            addLog('Warning', `Pod ${podId} evicted. ReplicaSet controller scheduler deploying replacement Pod...`);
+            
+            setTimeout(() => {
+              // Recover to Healthy (Green)
+              podsData[podId].healthy = true;
+              podsData[podId].restarts += 1;
+              
+              podEl.className = 'pod-card healthy';
+              podEl.querySelector('.status-text').textContent = 'Running';
+              podEl.querySelector('.val-restarts').textContent = podsData[podId].restarts;
+              termBtn.disabled = false;
+              
+              addLog('Success', `Pod ${podId} successfully provisioned and verified (Liveness Probe Passed).`);
+            }, 2500);
+
+          }, 2000);
+        }
+
+        // Fluctuating metric updates
+        setInterval(() => {
+          let clusterCpuTotal = 0;
+          let clusterMemTotal = 0;
+
+          Object.keys(podsData).forEach(podId => {
+            const podEl = document.getElementById(podId);
+            if (!podEl) return;
+            
+            if (podsData[podId].healthy) {
+              const cpuVal = (0.5 + Math.random() * 1.5).toFixed(1);
+              const memVal = Math.floor(15 + Math.random() * 6);
+              
+              podEl.querySelector('.val-cpu').textContent = `${cpuVal}%`;
+              podEl.querySelector('.val-mem').textContent = `${memVal} MB`;
+              
+              clusterCpuTotal += parseFloat(cpuVal);
+              clusterMemTotal += memVal;
+            }
+          });
+
+          // Update cluster telemetry
+          if (clusterCpuTotal > 0) {
+            clusterCpuTotal = (clusterCpuTotal + 10 + Math.random() * 3).toFixed(1); // include system overhead
+            clusterMemTotal = clusterMemTotal + 32; // System container overhead
+            
+            document.getElementById('clusterCpu').textContent = clusterCpuTotal;
+            document.getElementById('clusterMem').textContent = clusterMemTotal;
+
+            cpuHistory.push(parseFloat(clusterCpuTotal));
+            cpuHistory.shift();
+            memHistory.push(clusterMemTotal);
+            memHistory.shift();
+
+            drawSparkline('cpuChart', cpuHistory, 'rgba(0, 240, 255, 1)');
+            drawSparkline('memChart', memHistory, 'rgba(168, 85, 247, 1)');
+          }
+        }, 1500);
+
+        // Initial charts rendering
+        window.addEventListener('resize', () => {
+          drawSparkline('cpuChart', cpuHistory, 'rgba(0, 240, 255, 1)');
+          drawSparkline('memChart', memHistory, 'rgba(168, 85, 247, 1)');
+        });
+        
+        // Initial drawing run after element load
+        setTimeout(() => {
+          drawSparkline('cpuChart', cpuHistory, 'rgba(0, 240, 255, 1)');
+          drawSparkline('memChart', memHistory, 'rgba(168, 85, 247, 1)');
+          addLog('Success', 'Telemetry systems initialized.');
+        }, 100);
+      </script>
+    </body>
+    </html>
